@@ -1,0 +1,56 @@
+import {test, expect} from '../../fixtures/hooks-fixture.ts'
+import loginModuleData from '../../data/ui-data/login-module-data.json'
+
+
+test.use({storageState:{
+    cookies:[],
+    origins:[]
+}
+})
+
+test('[Login] Verify that the user cannot log in with an invalid password',{
+    tag: ['@UI','@UAT'],
+    annotation:{
+        type:'Test Case Link',
+        description:'Link'
+    }
+},async({gotoUrl,loginPage,commonUtils})=>{
+    const username = commonUtils.decryptedData(process.env.USER_NAME!);
+    await loginPage.loginOrangeHrm(username,loginModuleData.wrong_password);
+    await expect(loginPage.invalidCredentialsErrorPopup).toHaveText(loginModuleData.invalid_credentials_text);
+    await expect(loginPage.userNameInput).toBeVisible();
+})
+
+
+test.describe("Invalid Login Test", {
+    tag: '@InvalidLogin',
+    annotation: {
+        type: 'Story Link',
+        description: 'Link'
+    }
+}, () => {
+    test('[Login] Verify that the user cannot log in with an invalid username.', {
+        tag: ['@UI', '@UAT'],
+        annotation: {
+            type: 'Test Case Link',
+            description: 'Link'
+        }
+    }, async ({ gotoUrl, loginPage, commonUtils }) => {
+        const password = commonUtils.decryptedData(process.env.PASSWORD!);
+        await loginPage.loginOrangeHrm(loginModuleData.wrong_username, password);
+        await expect(loginPage.invalidCredentialsErrorPopup).toHaveText(loginModuleData.invalid_credentials_text);
+        await expect(loginPage.userNameInput).toBeVisible();
+    })
+
+    test('[Login] Verify that the user cannot log in with both an invalid username and password.', {
+        tag: ['@UI', '@DEV'],
+        annotation: {
+            type: 'Test Case Link',
+            description: 'Link'
+        }
+    }, async ({ gotoUrl, loginPage, commonUtils }) => {
+        await loginPage.loginOrangeHrm(loginModuleData.wrong_username, loginModuleData.wrong_password);
+        await expect(loginPage.invalidCredentialsErrorPopup).toHaveText(loginModuleData.invalid_credentials_text);
+        await expect(loginPage.userNameInput).toBeVisible();
+    })
+})
